@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Sheets Registration</title>
+  <meta name="description" content="Register users and sync records with Google Sheets via Apps Script." />
+  <style>
+    :root,[data-theme="light"]{
+      --bg:#f7f6f2;--surface:#fff;--surface2:#fbfbf9;--muted:#6f6c66;--border:#d4d1ca;--text:#28251d;--primary:#01696f;--primary2:#0c4e54;--success:#2e6b1f;--error:#a12c7b;--radius:14px;--shadow:0 10px 30px rgba(0,0,0,.08);--max:1100px;
+      font-family:Arial,system-ui,sans-serif
+    }
+    [data-theme="dark"]{
+      --bg:#171614;--surface:#1c1b19;--surface2:#201f1d;--muted:#b7b2ab;--border:#393836;--text:#ece9e2;--primary:#4f98a3;--primary2:#227f8b;--success:#8fcb67;--error:#e06bb1
+    }
+    *{box-sizing:border-box} body{margin:0;min-height:100vh;background:var(--bg);color:var(--text)} .wrap{max-width:var(--max);margin:0 auto;padding:24px}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}.brand{font-weight:700;font-size:20px}
+    .btn-mini{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:10px 14px;cursor:pointer}
+    .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:20px}.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+    h1,h2,p{margin:0} h1{font-size:38px;line-height:1.05;margin-bottom:14px} h2{font-size:22px;margin-bottom:10px}.lead{color:var(--muted);max-width:58ch}
+    .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}.meta div{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px}.meta strong{display:block;margin-top:4px}
+    form{display:grid;gap:14px;margin-top:14px} label{font-weight:700;font-size:14px;display:block;margin-bottom:6px}
+    input{width:100%;height:48px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);color:var(--text);padding:0 14px;font-size:16px}
+    input:focus{outline:2px solid var(--primary);outline-offset:2px}.actions{display:flex;gap:12px;flex-wrap:wrap}
+    .btn{height:48px;border:0;border-radius:12px;padding:0 18px;cursor:pointer;font-weight:700}.primary{background:var(--primary);color:#fff}.primary:hover{background:var(--primary2)}
+    .secondary{background:var(--surface2);border:1px solid var(--border);color:var(--text)}.status{min-height:24px;font-weight:700;font-size:14px}.success{color:var(--success)} .error{color:var(--error)}
+    .stack{margin-top:20px}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+    .badge{background:#cedcd8;color:var(--primary);border-radius:999px;padding:8px 12px;font-size:13px;font-weight:700}
+    .tableWrap{overflow:auto;border:1px solid var(--border);border-radius:12px} table{width:100%;border-collapse:collapse;min-width:640px;background:var(--surface2)}
+    th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--border);font-size:14px} th{background:rgba(1,105,111,.08)}
+    .empty,.loading{padding:18px;text-align:center;color:var(--muted);background:var(--surface2);border:1px dashed var(--border);border-radius:12px}
+    @media(max-width:860px){.hero{grid-template-columns:1fr}.meta{grid-template-columns:1fr}}
+    @media(max-width:560px){
+      .wrap{padding:16px} h1{font-size:30px}.actions{flex-direction:column}.btn{width:100%}
+      table{min-width:0}.tableWrap{border:none;overflow:visible} thead{display:none} tbody,tr,td{display:block;width:100%}
+      tr{background:var(--surface2);border:1px solid var(--border);border-radius:12px;margin-bottom:12px;overflow:hidden}
+      td{border-bottom:1px solid var(--border)} td:last-child{border-bottom:none}
+      td::before{content:attr(data-label);display:block;font-size:12px;color:var(--muted);margin-bottom:3px;text-transform:uppercase;letter-spacing:.04em}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">Sheets Registration</div>
+      <button class="btn-mini" id="themeBtn" type="button">Toggle theme</button>
+    </div>
+
+    <section class="hero">
+      <div class="card">
+        <h1>Register users and sync them to Google Sheets.</h1>
+        <p class="lead">This page is ready for GitHub Pages. Submit name, age, and phone number to your Google Apps Script Web App, then read back the live sheet data in the widget below.</p>
+        <div class="meta">
+          <div><span>Frontend</span><strong>GitHub Pages</strong></div>
+          <div><span>Backend</span><strong>Apps Script</strong></div>
+          <div><span>Storage</span><strong>Google Sheets</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>User registration</h2>
+        <form id="form" novalidate>
+          <div>
+            <label for="name">Name</label>
+            <input id="name" name="name" type="text" maxlength="100" placeholder="Enter full name" required />
+          </div>
+          <div>
+            <label for="age">Age</label>
+            <input id="age" name="age" type="number" min="1" max="120" placeholder="Enter age" required />
+          </div>
+          <div>
+            <label for="phone">Phone number</label>
+            <input id="phone" name="phone" type="tel" maxlength="20" placeholder="Enter phone number" required />
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="submitBtn" type="submit">Submit</button>
+            <button class="btn secondary" id="refreshBtn" type="button">Refresh widget</button>
+          </div>
+          <div id="status" class="status"></div>
+        </form>
+      </div>
+    </section>
+
+    <section class="stack">
+      <div class="card">
+        <div class="head">
+          <div>
+            <h2>Live sheet records</h2>
+            <p class="lead">This widget reads rows from the same Apps Script endpoint and updates after every submit.</p>
+          </div>
+          <div class="badge" id="count">0 records</div>
+        </div>
+        <div id="mount" class="loading">Loading records...</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const CONFIG = { apiBaseUrl: 'https://script.google.com/macros/s/AKfycbwPEpTfk6ZTG-KBqzJTjMar_Zyk5Yj7ciJ7TaUitF35ycHQ-tBU2bhl_nuLjLP-BT2dmg/exec' };
+
+    const root = document.documentElement;
+    const themeBtn = document.getElementById('themeBtn');
+    const form = document.getElementById('form');
+    const statusEl = document.getElementById('status');
+    const submitBtn = document.getElementById('submitBtn');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const mount = document.getElementById('mount');
+    const count = document.getElementById('count');
+
+    function setTheme(theme){ root.setAttribute('data-theme', theme); localStorage.setItem('theme', theme); }
+    setTheme(localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+    themeBtn.onclick = () => setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+
+    function setStatus(msg, type=''){ statusEl.className = 'status ' + type; statusEl.textContent = msg; }
+    function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+    async function api(method, body){
+      const opt = { method };
+      if (body) opt.body = body;
+      const res = await fetch(CONFIG.apiBaseUrl, opt);
+      return await res.json();
+    }
+
+    async function loadRows(){
+      mount.className = 'loading';
+      mount.textContent = 'Loading records...';
+      try{
+        const result = await api('GET');
+        const rows = Array.isArray(result.data) ? result.data : [];
+        count.textContent = `${rows.length} record${rows.length === 1 ? '' : 's'}`;
+        if(!result.success || rows.length === 0){
+          mount.className = 'empty';
+          mount.textContent = 'No records found yet.';
+          return;
+        }
+        mount.className = 'tableWrap';
+        mount.innerHTML = `
+          <table>
+            <thead><tr><th>Timestamp</th><th>Name</th><th>Age</th><th>Phone</th></tr></thead>
+            <tbody>
+              ${rows.map(r => `
+                <tr>
+                  <td data-label="Timestamp">${esc(r.Timestamp || '')}</td>
+                  <td data-label="Name">${esc(r.Name || '')}</td>
+                  <td data-label="Age">${esc(r.Age || '')}</td>
+                  <td data-label="Phone">${esc(r.Phone || '')}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>`;
+      }catch(err){
+        count.textContent = '0 records';
+        mount.className = 'empty';
+        mount.textContent = 'Unable to load records. ' + err.message;
+      }
+    }
+
+    function validate(fd){
+      const name = (fd.get('name') || '').trim();
+      const age = Number(fd.get('age'));
+      const phone = (fd.get('phone') || '').trim();
+      if(name.length < 2) return 'Name must be at least 2 characters.';
+      if(!Number.isFinite(age) || age < 1 || age > 120) return 'Age must be between 1 and 120.';
+      if(!/^[0-9+()\\-\\s]{7,20}$/.test(phone)) return 'Phone number format is invalid.';
+      return '';
+    }
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const err = validate(fd);
+      if(err){ setStatus(err,'error'); return; }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting...';
+      setStatus('Submitting data...');
+
+      try{
+        const result = await api('POST', fd);
+        if(!result.success) throw new Error(result.message || 'Submission failed.');
+        form.reset();
+        setStatus(result.message || 'Saved successfully.','success');
+        await loadRows();
+      }catch(err){
+        setStatus(err.message || 'Something went wrong.','error');
+      }finally{
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit';
+      }
+    });
+
+    refreshBtn.onclick = loadRows;
+    loadRows();
+  </script>
+</body>
+</html>
