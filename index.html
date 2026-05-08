@@ -16,9 +16,8 @@
     *{box-sizing:border-box} body{margin:0;min-height:100vh;background:var(--bg);color:var(--text)} .wrap{max-width:var(--max);margin:0 auto;padding:24px}
     .top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}.brand{font-weight:700;font-size:20px}
     .btn-mini{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:10px 14px;cursor:pointer}
-    .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:20px}.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+    .hero{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
     h1,h2,p{margin:0} h1{font-size:38px;line-height:1.05;margin-bottom:14px} h2{font-size:22px;margin-bottom:10px}.lead{color:var(--muted);max-width:58ch}
-    .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}.meta div{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px}.meta strong{display:block;margin-top:4px}
     form{display:grid;gap:14px;margin-top:14px} label{font-weight:700;font-size:14px;display:block;margin-bottom:6px}
     input{width:100%;height:48px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);color:var(--text);padding:0 14px;font-size:16px}
     input:focus{outline:2px solid var(--primary);outline-offset:2px}.actions{display:flex;gap:12px;flex-wrap:wrap}
@@ -29,7 +28,7 @@
     .tableWrap{overflow:auto;border:1px solid var(--border);border-radius:12px} table{width:100%;border-collapse:collapse;min-width:640px;background:var(--surface2)}
     th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--border);font-size:14px} th{background:rgba(1,105,111,.08)}
     .empty,.loading{padding:18px;text-align:center;color:var(--muted);background:var(--surface2);border:1px dashed var(--border);border-radius:12px}
-    @media(max-width:860px){.hero{grid-template-columns:1fr}.meta{grid-template-columns:1fr}}
+    @media(max-width:860px){.hero{grid-template-columns:1fr}}
     @media(max-width:560px){
       .wrap{padding:16px} h1{font-size:30px}.actions{flex-direction:column}.btn{width:100%}
       table{min-width:0}.tableWrap{border:none;overflow:visible} thead{display:none} tbody,tr,td{display:block;width:100%}
@@ -47,16 +46,6 @@
     </div>
 
     <section class="hero">
-      <div class="card">
-        <h1>Register users and sync them to Google Sheets.</h1>
-        <p class="lead">This page is ready for GitHub Pages. Submit name, age, and phone number to your Google Apps Script Web App, then read back the live sheet data in the widget below.</p>
-        <div class="meta">
-          <div><span>Frontend</span><strong>GitHub Pages</strong></div>
-          <div><span>Backend</span><strong>Apps Script</strong></div>
-          <div><span>Storage</span><strong>Google Sheets</strong></div>
-        </div>
-      </div>
-
       <div class="card">
         <h2>User registration</h2>
         <form id="form" novalidate>
